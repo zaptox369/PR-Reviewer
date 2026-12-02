@@ -1,13 +1,24 @@
-import { v4 as uuidv4 } from 'uuid';
-import { parseUnifiedDiff, validateAndSnapLineNumber } from '../diff/parser.js';
-import { filterDiffFiles } from '../diff/filter.js';
-import { chunkDiffFiles } from '../diff/chunker.js';
-import { executeChunkReview } from '../llm/provider.js';
-import { applyRepoRulesToComments, calculateRiskAndScore } from '../rules/engine.js';
-import { db } from '../db/store.js';
-import { ReviewSummary, ReviewComment, RepoSettings, RedactedSecretItem } from '../types/index.js';
-import { sanitizeAndCheckInjection, redactSecretsAndPII } from '../security/sanitizer.js';
-import { env } from '../config/env.js';
+import { v4 as uuidv4 } from "uuid";
+import { parseUnifiedDiff, validateAndSnapLineNumber } from "../diff/parser.js";
+import { filterDiffFiles } from "../diff/filter.js";
+import { chunkDiffFiles } from "../diff/chunker.js";
+import { executeChunkReview } from "../llm/provider.js";
+import {
+  applyRepoRulesToComments,
+  calculateRiskAndScore,
+} from "../rules/engine.js";
+import { db } from "../db/store.js";
+import {
+  ReviewSummary,
+  ReviewComment,
+  RepoSettings,
+  RedactedSecretItem,
+} from "../types/index.js";
+import {
+  sanitizeAndCheckInjection,
+  redactSecretsAndPII,
+} from "../security/sanitizer.js";
+import { env } from "../config/env.js";
 
 export interface RunReviewOptions {
   repo: string;
@@ -21,7 +32,9 @@ export interface RunReviewOptions {
   forceRerun?: boolean;
 }
 
-export async function processReviewPipeline(options: RunReviewOptions): Promise<ReviewSummary> {
+export async function processReviewPipeline(
+  options: RunReviewOptions,
+): Promise<ReviewSummary> {
   const {
     repo,
     prNumber,
@@ -38,7 +51,7 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
 
   if (!forceRerun) {
     const existing = db.getReviewByIdempotencyKey(idempotencyKey);
-    if (existing && existing.status === 'completed') {
+    if (existing && existing.status === "completed") {
       return existing;
     }
   }
@@ -50,7 +63,8 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
   let secretsRedactedCount = 0;
   let redactedItems: RedactedSecretItem[] = [];
 
-  const shouldRedact = settings.strictPrivacyMode !== false && env.STRICT_PRIVACY_MODE !== false;
+  const shouldRedact =
+    settings.strictPrivacyMode !== false && env.STRICT_PRIVACY_MODE !== false;
   if (shouldRedact) {
     const redaction = redactSecretsAndPII(diffText);
     if (redaction.hasRedactions) {
@@ -59,8 +73,8 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
       redactedItems = redaction.items;
 
       db.addAuditLog({
-        event: 'secret_redacted',
-        severity: 'warning',
+        event: "secret_redacted",
+        severity: "warning",
         details: `Redacted ${redaction.redactedCount} live credentials/PII in PR #${prNumber} on ${repo} before external LLM dispatch.`,
         repo,
         prNumber,
@@ -75,8 +89,8 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
   const injection = sanitizeAndCheckInjection(processedDiff);
   if (injection.hasInjectionRisk) {
     db.addAuditLog({
-      event: 'injection_detected',
-      severity: 'alert',
+      event: "injection_detected",
+      severity: "alert",
       details: `Prompt injection attack vector detected and defused in PR #${prNumber} on ${repo}.`,
       repo,
       prNumber,
@@ -86,7 +100,10 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
 
   const allParsedFiles = parseUnifiedDiff(injection.sanitizedDiff);
 
-  const { acceptedFiles, ignoredFiles } = filterDiffFiles(allParsedFiles, settings.ignorePaths);
+  const { acceptedFiles, ignoredFiles } = filterDiffFiles(
+    allParsedFiles,
+    settings.ignorePaths,
+  );
 
   if (acceptedFiles.length === 0) {
     const zeroDiffReview: ReviewSummary = {
@@ -100,11 +117,11 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
       headSha,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      status: 'completed',
-      risk: 'low',
+      status: "completed",
+      risk: "low",
       score: 100,
-      summary: `PR contains only non-reviewable changes (${ignoredFiles.map((f) => f.reason).join(', ') || 'lockfiles or documentation'}). No inline comments required.`,
-      keyChanges: ['No code logic modified.'],
+      summary: `PR contains only non-reviewable changes (${ignoredFiles.map((f) => f.reason).join(", ") || "lockfiles or documentation"}). No inline comments required.`,
+      keyChanges: ["No code logic modified."],
       securityConcerns: [],
       commentsCount: 0,
       comments: [],
@@ -132,7 +149,7 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
 
   if (secretsRedactedCount > 0) {
     aggregatedSecurityConcerns.push(
-      `[Privacy Guard] Auto-masked ${secretsRedactedCount} credential/token pattern(s) before transmission to LLM provider.`
+      `[Privacy Guard] Auto-masked ${secretsRedactedCount} credential/token pattern(s) before transmission to LLM provider.`,
     );
   }
 
@@ -142,7 +159,7 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     const result = await executeChunkReview(chunk, settings);
     totalInputTokens += result.tokensUsed.input;
     totalOutputTokens += result.tokensUsed.output;
-    totalCost += result.tokensUsed.estimated CostUsd;
+    totalCost += result.tokensUsed.estimatedCostUsd;
     totalDuration += result.durationMs;
 
     aggregatedKeyChanges.push(...result.response.keyChanges);
@@ -150,12 +167,15 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
 
     for (const c of result.response.comments) {
       const targetFile = fileDiffMap.get(c.file);
-      const { validLine, wasAdjusted } = validateAndSnapLineNumber(targetFile, c.line);
+      const { validLine, wasAdjusted } = validateAndSnapLineNumber(
+        targetFile,
+        c.line,
+      );
 
       if (wasAdjusted) {
         db.addAuditLog({
-          event: 'line_hallucination_fixed',
-          severity: 'info',
+          event: "line_hallucination_fixed",
+          severity: "info",
           details: `Repaired hallucinated comment line in ${c.file}: shifted from line ${c.line} to valid modified line ${validLine}.`,
           repo,
           prNumber,
@@ -194,7 +214,7 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     headSha,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    status: 'completed',
+    status: "completed",
     risk,
     score,
     summary:
@@ -221,8 +241,8 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
   db.saveReview(reviewSummary);
 
   db.addAuditLog({
-    event: 'review_completed',
-    severity: 'info',
+    event: "review_completed",
+    severity: "info",
     details: `Review completed for ${repo} PR #${prNumber}. Score: ${score}/100, Risk: ${risk}, Comments: ${filteredComments.length}, Redacted Secrets: ${secretsRedactedCount}`,
     repo,
     prNumber,
