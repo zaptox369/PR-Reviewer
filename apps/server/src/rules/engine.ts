@@ -23,9 +23,6 @@ export const DEFAULT_REPO_SETTINGS: RepoSettings = {
   strictPrivacyMode: true,
 };
 
-/**
- * Filters and prioritizes comments based on repo rules and limits.
- */
 export function applyRepoRulesToComments(
   comments: ReviewComment[],
   settings: RepoSettings
@@ -35,26 +32,22 @@ export function applyRepoRulesToComments(
 } {
   const thresholdWeight = SEVERITY_WEIGHTS[settings.severityThreshold] || 2;
 
-  // 1. Filter by severity threshold
   const aboveThreshold = comments.filter((c) => {
     const weight = SEVERITY_WEIGHTS[c.severity] || 1;
     return weight >= thresholdWeight;
   });
 
-  // 2. Filter by focus areas if specified
   const inFocus = aboveThreshold.filter((c) => {
     if (!settings.focus || settings.focus.length === 0) return true;
     return settings.focus.includes(c.category);
   });
 
-  // 3. Sort by severity descending, then confidence descending
   const sorted = inFocus.sort((a, b) => {
     const diff = (SEVERITY_WEIGHTS[b.severity] || 0) - (SEVERITY_WEIGHTS[a.severity] || 0);
     if (diff !== 0) return diff;
     return b.confidence - a.confidence;
   });
 
-  // 4. Cap comments
   const capped = sorted.slice(0, settings.maxComments);
   const suppressedCount = comments.length - capped.length;
 
@@ -64,9 +57,6 @@ export function applyRepoRulesToComments(
   };
 }
 
-/**
- * Computes an overall risk level and health/security score (0 - 100).
- */
 export function calculateRiskAndScore(comments: ReviewComment[]): {
   risk: ReviewRisk;
   score: number;

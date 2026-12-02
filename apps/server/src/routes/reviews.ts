@@ -184,7 +184,6 @@ index 1122334..5566778 100644
   }
 };
 
-// GET /api/reviews - list with filters
 reviewRouter.get('/', (req: Request, res: Response) => {
   const { repo, author, severity, search } = req.query;
   let reviews = db.getReviews();
@@ -216,12 +215,10 @@ reviewRouter.get('/', (req: Request, res: Response) => {
   res.json({ reviews, count: reviews.length });
 });
 
-// GET /api/reviews/samples - pre-canned diff scenarios
 reviewRouter.get('/samples', (_req: Request, res: Response) => {
   res.json(SAMPLE_DIFFS);
 });
 
-// GET /api/reviews/:id - review detail
 reviewRouter.get('/:id', (req: Request, res: Response): void => {
   const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const review = db.getReviewById(id);
@@ -232,7 +229,6 @@ reviewRouter.get('/:id', (req: Request, res: Response): void => {
   res.json(review);
 });
 
-// POST /api/reviews/:id/comments/:commentId/feedback - Quality measurement (useful | noise | wrong)
 const feedbackSchema = z.object({
   feedback: z.enum(['useful', 'noise', 'wrong']),
 });
@@ -256,7 +252,6 @@ reviewRouter.post('/:id/comments/:commentId/feedback', (req: Request, res: Respo
   res.json({ success: true, comment: updatedComment });
 });
 
-// POST /api/reviews/:id/rerun - re-run existing review using actual stored diff
 reviewRouter.post('/:id/rerun', async (req: Request, res: Response): Promise<void> => {
   const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const existing = db.getReviewById(id);
@@ -295,7 +290,6 @@ const simulateSchema = z.object({
   diffText: z.string().min(10, 'Diff must be at least 10 characters'),
 });
 
-// POST /api/reviews/simulate - live interactive sandbox
 reviewRouter.post('/simulate', async (req: Request, res: Response): Promise<void> => {
   const parseResult = simulateSchema.safeParse(req.body);
   if (!parseResult.success) {

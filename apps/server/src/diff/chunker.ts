@@ -8,16 +8,10 @@ export interface DiffChunk {
   estimatedTokens: number;
 }
 
-/**
- * Estimates token count from string length (roughly 4 chars per token).
- */
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
-/**
- * Serializes a FileDiff back into unified diff text.
- */
 export function serializeFileDiff(file: FileDiff): string {
   const parts: string[] = [];
   parts.push(`diff --git a/${file.oldPath} b/${file.newPath}`);
@@ -38,9 +32,6 @@ export function serializeFileDiff(file: FileDiff): string {
   return parts.join('\n');
 }
 
-/**
- * Chunks a list of FileDiffs into batches that fit within `maxDiffTokens`.
- */
 export function chunkDiffFiles(files: FileDiff[], maxDiffTokens = 60000): DiffChunk[] {
   if (files.length === 0) {
     return [];
@@ -54,7 +45,6 @@ export function chunkDiffFiles(files: FileDiff[], maxDiffTokens = 60000): DiffCh
     const fileText = serializeFileDiff(file);
     const fileTokens = estimateTokens(fileText);
 
-    // If a single file is greater than maxDiffTokens, add it as its own chunk
     if (fileTokens >= maxDiffTokens) {
       if (currentBatch.length > 0) {
         chunks.push({
@@ -103,7 +93,6 @@ export function chunkDiffFiles(files: FileDiff[], maxDiffTokens = 60000): DiffCh
     });
   }
 
-  // Update totalChunks on each chunk
   chunks.forEach((c) => {
     c.totalChunks = chunks.length;
   });

@@ -62,7 +62,6 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
 
   return (
     <div className="surface overflow-hidden">
-      {/* Header */}
       <div className="p-4 md:p-5 border-b border-line flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-ultra/20 border border-ultra/40 flex items-center justify-center">
@@ -81,9 +80,7 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
           </div>
         </div>
 
-        {/* Controls */}
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-          {/* Severity filter pills */}
           <div className="flex items-center gap-1 bg-ink/70 p-1 rounded-full border border-line">
             {(['all', 'alert', 'warning', 'info'] as const).map((s) => {
               const active = sev === s;
@@ -104,7 +101,6 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
             })}
           </div>
 
-          {/* Search Box */}
           <div className="relative flex-1 md:w-48">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-ice/50 pointer-events-none" />
             <input
@@ -125,7 +121,6 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
             )}
           </div>
 
-          {/* Refresh */}
           {canRefresh && (
             <button
               type="button"
@@ -140,7 +135,6 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
         </div>
       </div>
 
-      {/* Audit Log Entries */}
       <div className="divide-y divide-line">
         {loading ? (
           <div className="p-8 space-y-3">

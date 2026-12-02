@@ -1,9 +1,5 @@
 import { FileDiff, DiffHunk, DiffHunkLine } from '../types/index.js';
 
-/**
- * Parses a standard unified git diff into structured file objects and hunks.
- * Extracts accurate, verified line numbers for newly added or modified lines.
- */
 export function parseUnifiedDiff(diffText: string): FileDiff[] {
   const files: FileDiff[] = [];
   if (!diffText || typeof diffText !== 'string') {
@@ -23,7 +19,6 @@ export function parseUnifiedDiff(diffText: string): FileDiff[] {
     let isBinary = false;
     let isRenamed = false;
 
-    // First line typically has `a/path b/path`
     const headerMatch = lines[0].match(/a\/(.+?)\s+b\/(.+)/);
     if (headerMatch) {
       oldPath = headerMatch[1];
@@ -59,7 +54,6 @@ export function parseUnifiedDiff(diffText: string): FileDiff[] {
           newPath = p.replace(/^b\//, '');
         }
       } else if (line.startsWith('@@')) {
-        // Hunk header: @@ -oldStart,oldLines +newStart,newLines @@
         const hunkMatch = line.match(/^@@\s+-(\d+)(?:,(\d+))?\s+\+(\d+)(?:,(\d+))?\s+@@/);
         if (hunkMatch) {
           const oldStart = parseInt(hunkMatch[1], 10);
@@ -126,10 +120,6 @@ export function parseUnifiedDiff(diffText: string): FileDiff[] {
   return files;
 }
 
-/**
- * Validates whether a line number exists in the diff's modified or added lines.
- * If hallucinated by the LLM, snaps to the closest valid line or reports unresolvable.
- */
 export function validateAndSnapLineNumber(
   fileDiff: FileDiff | undefined,
   requestedLine: number
@@ -142,7 +132,6 @@ export function validateAndSnapLineNumber(
     return { validLine: requestedLine, wasAdjusted: false };
   }
 
-  // Find nearest valid line number in diff
   let closestLine = fileDiff.validLineNumbers[0];
   let minDiff = Math.abs(requestedLine - closestLine);
 

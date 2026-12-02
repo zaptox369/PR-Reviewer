@@ -29,7 +29,6 @@
     --slate: #52525b;
     --bone: #fafafa;
 
-    /* Legacy mapping for smooth compatibility */
     --bg: #000000;
     --bg-1: #0a0a0c;
     --bg-2: #121215;
@@ -79,7 +78,6 @@
   }
 }
 
-/* Typography Helpers inspired by Crisis Twin */
 .display {
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   letter-spacing: -0.035em;
@@ -102,18 +100,51 @@
   letter-spacing: -0.02em;
 }
 
-/* Surfaces & Cards - Black OLED Theme */
+.bg-grid-canvas {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 75% 420px at 50% -60px, rgba(26, 47, 212, 0.16), rgba(255, 90, 44, 0.05) 45%, transparent 72%),
+    radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  background-position: 0 0, 0 0;
+}
+
 .surface {
   background: var(--ink-card);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.85);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .surface-hover:hover {
   border-color: var(--line-bright);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 40px rgba(0, 0, 0, 0.95);
+  transform: translateY(-2px);
+}
+
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spot-color, rgba(212, 212, 216, 0.12)),
+    transparent 65%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
 }
 
 .card-ultra {
@@ -126,7 +157,6 @@
   border: 1px solid rgba(255, 90, 44, 0.3);
 }
 
-/* Badges */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -156,7 +186,6 @@
   color: var(--ice);
 }
 
-/* Form Inputs */
 .input-field {
   width: 100%;
   padding: 8px 14px;
@@ -178,7 +207,6 @@
   color: rgba(212, 212, 216, 0.45);
 }
 
-/* Buttons */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -274,7 +302,6 @@
   cursor: not-allowed;
 }
 
-/* Animations inspired by Crisis Twin */
 .orb-ring {
   transform-box: fill-box;
   transform-origin: 50%;
@@ -338,7 +365,59 @@
   to { opacity: 1; }
 }
 
-/* Code block */
+.tab-enter {
+  animation: tabEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes tabEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.edge-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 1.2s linear infinite;
+}
+.edge-flow-paused {
+  animation-play-state: paused;
+}
+@keyframes dashFlow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.scan-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.scan-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 90, 44, 0.16) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: scanSweep 0.65s ease-out forwards;
+}
+@keyframes scanSweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card::before {
+    display: none;
+  }
+  .edge-flow,
+  .tab-enter,
+  .slide-up,
+  .fade-in,
+  .scan-sweep::after {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
 .code-block {
   background: var(--ink);
   border: 1px solid var(--line);
@@ -350,7 +429,6 @@
   overflow-x: auto;
 }
 
-/* Floating App Navbar */
 .app-navbar {
   position: fixed;
   top: 16px;
@@ -497,7 +575,6 @@
   white-space: nowrap;
 }
 
-/* App Main Container */
 .app-main {
   width: 100%;
   max-width: 1680px;
@@ -508,7 +585,6 @@
   gap: 24px;
 }
 
-/* Page Heading */
 .page-heading {
   display: flex;
   flex-direction: column;
@@ -592,7 +668,6 @@
   color: var(--text-3);
 }
 
-/* Pipeline Status Banner */
 .pipeline-status {
   display: flex;
   flex-wrap: wrap;
@@ -653,7 +728,6 @@
   color: #ffffff;
 }
 
-/* Load error */
 .load-error {
   display: flex;
   align-items: center;
@@ -667,7 +741,6 @@
   font-size: 0.9rem;
 }
 
-/* Severity & Risk Classes */
 .risk-high, .sev-high, .sev-critical {
   color: #ff744c;
   background: rgba(255, 90, 44, 0.12);
@@ -686,7 +759,6 @@
   border-color: rgba(31, 169, 138, 0.35);
 }
 
-/* Stats grid */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -703,7 +775,6 @@
   }
 }
 
-/* Footer */
 .app-footer {
   margin-top: auto;
   border-top: 1px solid var(--line);

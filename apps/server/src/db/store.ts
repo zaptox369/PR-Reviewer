@@ -412,7 +412,7 @@ class MemoryStore {
       usefulRatePct,
       noiseRatePct,
       wrongRatePct,
-      lineAccuracyPct: 100, // 100% diff-snapped guarantee
+      lineAccuracyPct: 100,
     };
 
     return {

@@ -118,7 +118,6 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
 
   return (
     <div className="surface p-6 space-y-6">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-line">
         <div>
           <div className="eyebrow">
@@ -162,7 +161,6 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
         </div>
       )}
 
-      {/* Repo Selector Pills */}
       {repos.length > 0 && (
         <div className="space-y-2">
           <label className="text-xs font-semibold text-ice/70 uppercase tracking-wider block">
@@ -190,11 +188,8 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
         </div>
       )}
 
-      {/* Settings Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-        {/* Left Column: Focus Categories & Thresholds */}
         <div className="space-y-5">
-          {/* Focus Categories */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-white uppercase tracking-wider">
@@ -234,7 +229,6 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
             </div>
           </div>
 
-          {/* Severity Threshold */}
           <div className="surface p-4 border-line space-y-3">
             <label className="text-xs font-bold text-white uppercase tracking-wider block">
               Severity Threshold
@@ -264,9 +258,7 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
           </div>
         </div>
 
-        {/* Right Column: AI Engine, Sensitivity & Guidelines */}
         <div className="space-y-5">
-          {/* AI Model Engine */}
           <div className="surface p-4 border-line space-y-3">
             <label className="text-xs font-bold text-white uppercase tracking-wider block">
               Inference Engine
@@ -295,7 +287,6 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
             </div>
           </div>
 
-          {/* Max Comments Dial */}
           <div className="surface p-4 border-line space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-white uppercase tracking-wider">
@@ -318,7 +309,6 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
             </div>
           </div>
 
-          {/* Privacy & Guardrails Toggle */}
           <div className="surface p-4 border-line space-y-3">
             <div className="flex items-center justify-between">
               <div>
@@ -344,7 +334,6 @@ export const RepoSettingsView: React.FC<RepoSettingsViewProps> = ({ repos, onRef
             </div>
           </div>
 
-          {/* Custom Guidelines */}
           <div className="surface p-4 border-line space-y-2">
             <label className="text-xs font-bold text-white uppercase tracking-wider block">
               Custom Review Guidelines

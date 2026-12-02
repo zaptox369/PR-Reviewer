@@ -5,7 +5,6 @@ import { RepoSettings, ReviewComment, Severity, Category } from '../types/index.
 import { sanitizeAndCheckInjection, createIsolatedDiffPrompt } from '../security/sanitizer.js';
 import { env } from '../config/env.js';
 
-// Strict schema required from LLM responses
 export const LLMReviewResponseSchema = z.object({
   summary: z.string(),
   keyChanges: z.array(z.string()).default([]),
@@ -36,10 +35,6 @@ export interface LLMReviewResult {
   injectionWarnings: string[];
 }
 
-/**
- * Built-in High-Fidelity Heuristic Code & Security Analysis Engine.
- * Provides instant, zero-cost, offline-capable reviews with zero hallucinations.
- */
 export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LLMReviewResponse {
   const comments: ReviewComment[] = [];
   const keyChanges: string[] = [];
@@ -54,7 +49,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
         const code = line.content;
         const lineNum = line.newLineNumber;
 
-        // 1. SQL Injection Detection
         if (/(?:SELECT|INSERT|UPDATE|DELETE|FROM|WHERE).*?\+\s*[\w\.]+/i.test(code) ||
             /(?:query|execute|\$queryRawUnsafe)\s*\(\s*(?:`[^`]*\$\{.*?\}[^`]*`|query)/i.test(code)) {
           comments.push({
@@ -72,7 +66,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           securityConcerns.push(`SQL Injection risk in ${file.newPath}:${lineNum}`);
         }
 
-        // 2. Hardcoded Secret / Credential / Redacted Secret Exposure Detection
         if (
           /\[REDACTED_SECRET:/i.test(code) ||
           /(?:sk[-_]live|AKIA[0-9A-Z]{16}|ghp_[a-zA-Z0-9]{36})/i.test(code) ||
@@ -93,7 +86,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           securityConcerns.push(`Hardcoded secret exposed in ${file.newPath}:${lineNum}`);
         }
 
-        // 3. Sensitive Data Logging (PII, credentials, tokens)
         if (/console\.(?:log|warn|info|debug)\s*\([^)]*(?:password|token|secret|creditcard|ssn|authorization|cookie|REDACTED_SECRET:PII_EMAIL)/i.test(code)) {
           comments.push({
             id: uuidv4(),
@@ -110,7 +102,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           securityConcerns.push(`Sensitive log leakage in ${file.newPath}:${lineNum}`);
         }
 
-        // 4. Cross-Site Scripting (XSS)
         if (/dangerouslySetInnerHTML|innerHTML\s*=/i.test(code) && !/DOMPurify\.sanitize/i.test(code)) {
           comments.push({
             id: uuidv4(),
@@ -127,7 +118,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           securityConcerns.push(`Unsanitized HTML injection in ${file.newPath}:${lineNum}`);
         }
 
-        // 5. Unhandled Floating Promises
         if (/(?:\.then\(.*?\)(?!\s*\.catch)|\bnew\s+Promise\b)(?!.*await)/.test(code) && !code.includes('return')) {
           comments.push({
             id: uuidv4(),
@@ -143,7 +133,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           });
         }
 
-        // 6. Memory Leak: setInterval / addEventListener without cleanup in React useEffect
         if ((/useEffect\s*\(\s*\(\s*\)\s*=>\s*\{/i.test(code) || /setInterval\s*\(/i.test(code)) && /setInterval|addEventListener/i.test(code) && !code.includes('return () =>') && !code.includes('clearInterval')) {
           comments.push({
             id: uuidv4(),
@@ -159,7 +148,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           });
         }
 
-        // 7. Custom guideline check: Promise chains vs async/await
         if (settings.customGuidelines?.includes('async/await') && /\.then\(|\.catch\(/i.test(code)) {
           comments.push({
             id: uuidv4(),
@@ -174,7 +162,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           });
         }
 
-        // 8. Concurrency / Ledger Race Condition (TOCTOU balance update)
         if (/balance\s*:\s*[\w\.]+\.balance\s*-\s*amount/i.test(code) || /sendPayoutWebhook\s*\(/i.test(code)) {
           comments.push({
             id: uuidv4(),
@@ -191,7 +178,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
           securityConcerns.push(`Concurrency race condition in ${file.newPath}:${lineNum}`);
         }
 
-        // 9. Multi-Tenant IDOR / Missing Organization Scope
         if (/findUnique\s*\(\s*\{\s*where\s*:\s*\{\s*id\s*:\s*req\.params\./i.test(code) && !/orgId|tenantId|userId/i.test(code)) {
           comments.push({
             id: uuidv4(),
@@ -223,14 +209,6 @@ export function runHeuristicReview(chunk: DiffChunk, settings: RepoSettings): LL
   };
 }
 
-/**
- * Executes a review for a diff chunk using the selected provider:
- * - Heuristic Engine (zero network, instant, deterministic)
- * - Google Gemini (1.5 Flash / Pro)
- * - Anthropic Claude (3.5 Sonnet)
- * - OpenAI (GPT-4o / GPT-4o-mini)
- * - Ollama (100% On-Premise Air-Gapped Local Model)
- */
 export async function executeChunkReview(
   chunk: DiffChunk,
   settings: RepoSettings,
@@ -244,7 +222,6 @@ export async function executeChunkReview(
   const effectiveApiKey = apiKey || env.LLM_API_KEY || env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY;
   const effectiveModel = modelName || settings.model || env.LLM_MODEL || 'gpt-4o';
 
-  // If provider is set to heuristic-engine, use built-in engine
   if (provider === 'heuristic-engine' || (!effectiveApiKey && provider !== 'ollama')) {
     const response = runHeuristicReview(chunk, settings);
     const durationMs = Date.now() - startTime;
@@ -297,7 +274,6 @@ RULES:
     let completionTokens = 300;
     let estimatedCostUsd = 0.0;
 
-    // --- Provider: Google Gemini ---
     if (provider === 'gemini') {
       const geminiModel = effectiveModel.includes('gemini') ? effectiveModel : 'gemini-1.5-flash';
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${effectiveApiKey}`;
@@ -329,7 +305,6 @@ RULES:
       completionTokens = geminiData.usageMetadata?.candidatesTokenCount || 300;
       estimatedCostUsd = (promptTokens * 0.00000035) + (completionTokens * 0.00000105);
     }
-    // --- Provider: Anthropic Claude ---
     else if (provider === 'anthropic') {
       const claudeModel = effectiveModel.includes('claude') ? effectiveModel : 'claude-3-5-sonnet-20241022';
       const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -357,7 +332,6 @@ RULES:
       completionTokens = claudeData.usage?.output_tokens || 300;
       estimatedCostUsd = (promptTokens * 0.000003) + (completionTokens * 0.000015);
     }
-    // --- Provider: Ollama (Local Air-Gapped Model) ---
     else if (provider === 'ollama') {
       const ollamaEndpoint = `${env.OLLAMA_BASE_URL}/v1/chat/completions`;
       const res = await fetch(ollamaEndpoint, {
@@ -382,9 +356,8 @@ RULES:
       rawJsonContent = data.choices?.[0]?.message?.content || '{}';
       promptTokens = data.usage?.prompt_tokens || chunk.estimatedTokens;
       completionTokens = data.usage?.completion_tokens || 300;
-      estimatedCostUsd = 0.0; // Local execution is 100% free!
+      estimatedCostUsd = 0.0;
     }
-    // --- Provider: OpenAI (Default) ---
     else {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -414,7 +387,6 @@ RULES:
       estimatedCostUsd = (promptTokens * 0.0000025) + (completionTokens * 0.00001);
     }
 
-    // Clean any accidental markdown code fences around JSON
     const cleanJson = rawJsonContent.replace(/^```(?:json)?\n|\n```$/g, '').trim();
     const parsed = LLMReviewResponseSchema.parse(JSON.parse(cleanJson));
 
@@ -429,7 +401,6 @@ RULES:
       injectionWarnings: injection.findings,
     };
   } catch (err: any) {
-    // Graceful fallback to heuristic review if provider API fails, rate limits or credentials invalid
     console.warn(`[Reviewer] Provider '${provider}' request failed (${err.message}). Activating Heuristic Safety Engine fallback.`);
     const fallback = runHeuristicReview(chunk, settings);
     return {

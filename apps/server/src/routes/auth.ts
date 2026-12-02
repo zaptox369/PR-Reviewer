@@ -139,7 +139,6 @@ function verifyToken(token: string | null): JwtPayload | null {
 }
 
 export function requireSession(req: Request, res: Response, next: NextFunction): void {
-  // The sandbox presets are public demo content; only review execution requires a session.
   if (req.method === 'GET' && req.path === '/samples') {
     next();
     return;
@@ -149,12 +148,10 @@ export function requireSession(req: Request, res: Response, next: NextFunction):
     next();
     return;
   }
-  // If user explicitly signed out, require sign-in
   if (readCookie(req, SIGNED_OUT_COOKIE) === '1') {
     res.status(401).json({ error: 'Sign in is required.' });
     return;
   }
-  // When OAuth is not configured on the server, allow workspace operator mode out-of-the-box.
   if (!anyOAuthConfigured()) {
     next();
     return;
@@ -214,7 +211,6 @@ authRouter.get('/status', (req: Request, res: Response) => {
   res.json({ configured: true, providers, user: null });
 });
 
-// Email & Password / SSO / Dev Provider Sign-In
 authRouter.post('/login', (req: Request, res: Response) => {
   const { email, password, name, provider } = (req.body || {}) as {
     email?: string;
@@ -255,7 +251,6 @@ authRouter.post('/login', (req: Request, res: Response) => {
   res.json({ configured: true, providers: getProvidersStatus(), user });
 });
 
-// Personal Access Token (GitHub / GitLab PAT) or API Key Sign-In
 authRouter.post('/token', async (req: Request, res: Response) => {
   const { token, provider } = (req.body || {}) as {
     token?: string;
@@ -270,7 +265,6 @@ authRouter.post('/token', async (req: Request, res: Response) => {
 
   const tokenProvider: AuthProviderName = provider === 'gitlab' ? 'gitlab' : provider === 'github' ? 'github' : 'token';
 
-  // If a real GitHub token is supplied, attempt to fetch the live GitHub user profile; otherwise create a local token session
   if (tokenProvider === 'github' && (trimmed.startsWith('ghp_') || trimmed.startsWith('github_pat_'))) {
     try {
       const profileResponse = await fetch('https://api.github.com/user', {
@@ -301,7 +295,6 @@ authRouter.post('/token', async (req: Request, res: Response) => {
         }
       }
     } catch {
-      // Fall back to deterministic token session below if offline
     }
   }
 
@@ -317,7 +310,6 @@ authRouter.post('/token', async (req: Request, res: Response) => {
   res.json({ configured: true, providers: getProvidersStatus(), user });
 });
 
-// Google OAuth
 authRouter.get('/google', (_req: Request, res: Response) => {
   if (!googleOAuthConfigured()) {
     if (env.NODE_ENV !== 'production') {
@@ -421,7 +413,6 @@ authRouter.get('/google/callback', async (req: Request, res: Response) => {
   }
 });
 
-// GitHub OAuth
 authRouter.get('/github', (_req: Request, res: Response) => {
   if (!githubOAuthConfigured()) {
     if (env.NODE_ENV !== 'production') {
@@ -539,7 +530,6 @@ authRouter.get('/github/callback', async (req: Request, res: Response) => {
   }
 });
 
-// GitLab OAuth
 authRouter.get('/gitlab', (_req: Request, res: Response) => {
   if (!gitlabOAuthConfigured()) {
     if (env.NODE_ENV !== 'production') {

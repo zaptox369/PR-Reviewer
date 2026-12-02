@@ -59,7 +59,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [isOpen]);
 
   const items: CommandItem[] = [
-    // Navigation
     {
       id: 'nav-overview',
       group: 'Navigation',
@@ -121,7 +120,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       action: () => { onSelectTab('settings'); onClose(); },
     },
 
-    // Quick Shocks
     {
       id: 'shock-sqli',
       group: 'Quick Simulator Shocks',
@@ -163,7 +161,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       action: () => { onTriggerShock('cleanPr'); onClose(); },
     },
 
-    // Recent PRs
     ...reviews.slice(0, 6).map((rev): CommandItem => ({
       id: `rev-${rev.id}`,
       group: 'Recent Pull Requests',
@@ -235,7 +232,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         className="surface max-w-2xl w-full border-line-bright overflow-hidden shadow-card slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search Input Header */}
         <div className="p-4 border-b border-line flex items-center gap-3 bg-ink-soft">
           <Search size={18} className="text-ember shrink-0" />
           <input
@@ -265,7 +261,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </button>
         </div>
 
-        {/* Results List */}
         <div className="max-h-[62vh] overflow-y-auto p-2 divide-y divide-line/40">
           {filtered.length === 0 ? (
             <div className="py-12 text-center text-ice/60 text-sm">
@@ -347,7 +342,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
         </div>
 
-        {/* Footer Hints */}
         <div className="px-4 py-2.5 bg-ink-soft border-t border-line flex items-center justify-between text-[11px] text-ice/50">
           <div className="flex items-center gap-3">
             <span>

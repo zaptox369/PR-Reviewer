@@ -70,7 +70,6 @@ async function dispatchRequest(options: {
       try {
         parsedBody = text ? JSON.parse(text) : null;
       } catch {
-        // non-JSON response
       }
       resolve({
         status: res.statusCode,
@@ -154,7 +153,6 @@ describe('Authentication, Multi-Provider Login, Session & API Edge-Case Tests', 
       provider: 'email',
     });
 
-    // Verify session cookie on /api/auth/status
     const sessionCookiePair = sessionCookieLine!.split(';')[0];
     const statusRes = await dispatchRequest({
       url: '/api/auth/status',
@@ -236,7 +234,6 @@ describe('Authentication, Multi-Provider Login, Session & API Edge-Case Tests', 
     expect(logoutRes.status).toBe(204);
     expect(String(logoutRes.headers['set-cookie'])).toContain('revai_signed_out=1');
 
-    // Status should report user: null when revai_signed_out=1 cookie is sent
     const statusRes = await dispatchRequest({
       url: '/api/auth/status',
       headers: { cookie: 'revai_signed_out=1' },
@@ -244,14 +241,12 @@ describe('Authentication, Multi-Provider Login, Session & API Edge-Case Tests', 
     expect(statusRes.status).toBe(200);
     expect(statusRes.body.user).toBeNull();
 
-    // Protected route should return 401 when explicitly signed out
     const reviewsRes = await dispatchRequest({
       url: '/api/reviews',
       headers: { cookie: 'revai_signed_out=1' },
     });
     expect(reviewsRes.status).toBe(401);
 
-    // Public sandbox sample presets should still return 200 even when signed out
     const samplesRes = await dispatchRequest({
       url: '/api/reviews/samples',
       headers: { cookie: 'revai_signed_out=1' },
@@ -260,7 +255,6 @@ describe('Authentication, Multi-Provider Login, Session & API Edge-Case Tests', 
   });
 
   it('validates simulator payload and repository settings update errors cleanly', async () => {
-    // Short diff (< 10 chars) should return 400
     const badSimRes = await dispatchRequest({
       method: 'POST',
       url: '/api/reviews/simulate',
@@ -268,7 +262,6 @@ describe('Authentication, Multi-Provider Login, Session & API Edge-Case Tests', 
     });
     expect(badSimRes.status).toBe(400);
 
-    // Invalid repository ID should return 404
     const missingRepoRes = await dispatchRequest({
       method: 'PUT',
       url: '/api/repos/non-existent-repo/settings',

@@ -38,9 +38,6 @@ export interface FilterResult {
   ignoredFiles: { path: string; reason: string }[];
 }
 
-/**
- * Filters out noise files, lockfiles, generated assets, and custom ignore paths.
- */
 export function filterDiffFiles(files: FileDiff[], customIgnorePaths: string[] = []): FilterResult {
   const combinedPatterns = [...DEFAULT_IGNORE_PATTERNS, ...customIgnorePaths];
   const isMatch = picomatch(combinedPatterns, { dot: true });
@@ -57,7 +54,6 @@ export function filterDiffFiles(files: FileDiff[], customIgnorePaths: string[] =
     }
 
     if (file.isDeleted) {
-      // Deleted files typically don't need inline review comments on new code
       ignoredFiles.push({ path: targetPath, reason: 'Deleted file' });
       continue;
     }

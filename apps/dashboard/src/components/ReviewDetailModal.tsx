@@ -78,7 +78,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
     }
   };
 
-  // 3-Advisor perspectives
   const bullQuote = review.risk === 'low'
     ? 'Clean PR with strong code structure. Test assertions are well placed and API backward compatibility is preserved. Approve to maintain team velocity.'
     : 'While the Red Team highlights vulnerabilities, the business architecture and function signatures are aligned with product goals. Fix the flagged lines and ship.';
@@ -100,7 +99,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
         className="surface max-w-4xl w-full max-h-[90vh] flex flex-col relative slide-up border-line-bright overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Top Header */}
         <div className="p-5 border-b border-line flex items-center justify-between gap-4 bg-ink">
           <div className="flex items-center gap-3">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-mono font-extrabold text-base border shrink-0 ${
@@ -154,7 +152,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Tabs */}
         <div className="flex flex-wrap items-center gap-2 px-5 py-2.5 bg-ink/70 border-b border-line">
           <button
             onClick={() => setActiveTab('debate')}
@@ -200,9 +197,7 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
           )}
         </div>
 
-        {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
-          {/* Tab 1: Advisor Debate */}
           {activeTab === 'debate' && (
             <div className="space-y-6">
               <div className="p-4 rounded-xl bg-ink/60 border border-line">
@@ -215,7 +210,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Bull */}
                 <div className="p-4 rounded-xl bg-ink border border-mint/20 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="badge bg-mint/15 text-mint border-mint/30 text-[10px] uppercase font-bold">
@@ -227,7 +221,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                   <p className="text-xs text-ice/80 leading-relaxed">{bullQuote}</p>
                 </div>
 
-                {/* Bear */}
                 <div className="p-4 rounded-xl bg-ink border border-ember/25 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="badge bg-ember/15 text-ember border-ember/30 text-[10px] uppercase font-bold">
@@ -239,7 +232,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
                   <p className="text-xs text-ice/80 leading-relaxed">{bearQuote}</p>
                 </div>
 
-                {/* Auditor */}
                 <div className="p-4 rounded-xl bg-ink border border-ultra/30 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="badge bg-ultra/20 text-ice border-ultra/40 text-[10px] uppercase font-bold">
@@ -263,7 +255,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
             </div>
           )}
 
-          {/* Tab 2: Comments */}
           {activeTab === 'comments' && (
             <div className="space-y-4">
               {review.comments.length === 0 ? (
@@ -352,7 +343,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
             </div>
           )}
 
-          {/* Tab 3: Secrets Redaction */}
           {activeTab === 'secrets' && (
             <div className="space-y-4">
               <div className="surface p-5 space-y-3">
@@ -382,7 +372,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
             </div>
           )}
 
-          {/* Tab 4: Unified Diff */}
           {activeTab === 'diff' && review.diffText && (
             <div>
               <pre className="code-block h-96 overflow-y-auto text-xs text-bone">
@@ -392,7 +381,6 @@ export const ReviewDetailModal: React.FC<ReviewDetailModalProps> = ({
           )}
         </div>
 
-        {/* Modal Footer */}
         <div className="p-4 border-t border-line bg-ink flex items-center justify-between text-xs text-ice/60">
           <span>RevAI Gatekeeper • SHA: {review.headSha ? review.headSha.slice(0, 7) : 'Verified'} • Press ESC to close</span>
           <button

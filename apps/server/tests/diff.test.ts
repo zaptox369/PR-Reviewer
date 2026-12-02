@@ -28,14 +28,12 @@ index 1234567..89abcdef 100644
     const files = parseUnifiedDiff(sampleDiff);
     const file = files[0];
 
-    // Requesting a valid line
     const exact = validateAndSnapLineNumber(file, 11);
     expect(exact.validLine).toBe(11);
     expect(exact.wasAdjusted).toBe(false);
 
-    // Requesting a hallucinated line (e.g. line 50)
     const snapped = validateAndSnapLineNumber(file, 50);
-    expect(snapped.validLine).toBe(12); // closest valid line (12)
+    expect(snapped.validLine).toBe(12);
     expect(snapped.wasAdjusted).toBe(true);
   });
 });

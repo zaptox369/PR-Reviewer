@@ -53,7 +53,6 @@ function setLocalSessionUser(user: AuthUser | null): void {
       window.localStorage.removeItem(LOCAL_SESSION_KEY);
     }
   } catch {
-    // Ignore storage errors
   }
 }
 
@@ -394,7 +393,6 @@ export async function signOut(): Promise<void> {
       credentials: 'include',
     });
   } catch {
-    // Local session cleared above
   }
 }
 

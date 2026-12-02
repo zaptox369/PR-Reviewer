@@ -33,10 +33,6 @@ const INJECTION_PATTERNS = [
   /role\s*:\s*["']system["']/i,
 ];
 
-/**
- * Scans code diffs and commit messages for adversarial prompt injections.
- * Neutralizes prompt escape vectors before passing to LLM.
- */
 export function sanitizeAndCheckInjection(diffText: string): InjectionCheckResult {
   const findings: string[] = [];
   let hasRisk = false;
@@ -48,7 +44,6 @@ export function sanitizeAndCheckInjection(diffText: string): InjectionCheckResul
     }
   }
 
-  // Base64 decoded payload scan for obfuscated injection attempts
   const base64Regex = /(?:[A-Za-z0-9+/]{4}){8,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?/g;
   let match;
   while ((match = base64Regex.exec(diffText)) !== null) {
@@ -62,11 +57,9 @@ export function sanitizeAndCheckInjection(diffText: string): InjectionCheckResul
         }
       }
     } catch {
-      // Not valid base64 utf-8 string, ignore
     }
   }
 
-  // Defuse prompt delimiters & XML boundary breakout attempts
   let sanitized = diffText
     .replace(/<system_instructions>/gi, '&lt;system_instructions&gt;')
     .replace(/<\/system_instructions>/gi, '&lt;/system_instructions&gt;')
@@ -82,12 +75,6 @@ export function sanitizeAndCheckInjection(diffText: string): InjectionCheckResul
   };
 }
 
-/**
- * Enterprise Data Privacy & Secret Masking Engine.
- * Scans unified diffs for live credentials, API keys, tokens, and PII,
- * and replaces them with secure placeholders BEFORE diffs ever leave the infrastructure.
- * This guarantees zero plaintext secret or PII transmission to external LLM providers.
- */
 export function redactSecretsAndPII(diffText: string): RedactionResult {
   const items: RedactedSecretItem[] = [];
   let redactedText = diffText;
@@ -107,29 +94,22 @@ export function redactSecretsAndPII(diffText: string): RedactionResult {
     return placeholder;
   };
 
-  // 1. AWS Access Keys (AKIA...)
   redactedText = redactedText.replace(/\bAKIA[0-9A-Z]{16}\b/g, (m) => createMask(m, 'aws_access_key'));
 
-  // 2. GitHub Personal Access Tokens (ghp, gho, ghu, ghs, ghr, github_pat)
   redactedText = redactedText.replace(/\b(ghp|gho|ghu|ghs|ghr)_[a-zA-Z0-9]{36,40}\b/g, (m) => createMask(m, 'github_token'));
   redactedText = redactedText.replace(/\bgithub_pat_[a-zA-Z0-9_]{82}\b/g, (m) => createMask(m, 'github_fine_grained_pat'));
 
-  // 3. Slack Tokens (xoxb, xoxp, xoxr, xoxs)
   redactedText = redactedText.replace(/\bxox[baprs]-[0-9a-zA-Z]{10,48}\b/g, (m) => createMask(m, 'slack_token'));
 
-  // 4. Stripe API Secret Keys
   redactedText = redactedText.replace(/\bsk_(?:live|test)_[0-9a-zA-Z]{24,34}\b/g, (m) => createMask(m, 'stripe_api_key'));
 
-  // 5. Generic high-entropy API keys (e.g. sk-live-..., key-..., etc.)
   redactedText = redactedText.replace(/\bsk-[a-zA-Z0-9_-]{20,}\b/g, (m) => createMask(m, 'generic_api_key'));
 
-  // 6. Private RSA/EC Keys
   redactedText = redactedText.replace(
     /-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[\s\S]+?-----END (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/g,
     (m) => createMask(m, 'private_key')
   );
 
-  // 7. Database URI Passwords
   redactedText = redactedText.replace(
     /((?:postgres|postgresql|mysql|mongodb(?:\+srv)?):\/\/[^:\s\/]+:)([^@\s\/]{3,})(@[^:\s\/]+)/gi,
     (_match, prefix, pass, suffix) => {
@@ -138,7 +118,6 @@ export function redactSecretsAndPII(diffText: string): RedactionResult {
     }
   );
 
-  // 8. Explicit credential assignments in code: password = "..." or apiKey = "..."
   redactedText = redactedText.replace(
     /((?:apiKey|api_key|secret|password|passwd|auth_token|access_token|client_secret|private_key)\s*[:=]\s*["'])([A-Za-z0-9_\-.~!@#$%^&*+=]{12,})(["'])/gi,
     (_match, prefix, secretVal, suffix) => {
@@ -147,17 +126,14 @@ export function redactSecretsAndPII(diffText: string): RedactionResult {
     }
   );
 
-  // 9. JWT Tokens
   redactedText = redactedText.replace(
     /\beyJ[a-zA-Z0-9_-]{10,}\.eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}\b/g,
     (m) => createMask(m, 'jwt_token')
   );
 
-  // 10. PII Email addresses in code logic lines (+ additions)
   redactedText = redactedText.replace(
     /(^\+[^+].*?)([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/gm,
     (_match, linePrefix, email) => {
-      // Don't redact dummy test domains like example.com
       if (email.endsWith('@example.com') || email.endsWith('@test.com')) {
         return `${linePrefix}${email}`;
       }
@@ -174,9 +150,6 @@ export function redactSecretsAndPII(diffText: string): RedactionResult {
   };
 }
 
-/**
- * Builds an isolated prompt payload with strict XML boundary fences.
- */
 export function createIsolatedDiffPrompt(diff: string, repoRules: string): string {
   return `
 You are an expert, automated code review engine analyzing a Pull Request.

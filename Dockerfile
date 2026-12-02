@@ -1,22 +1,17 @@
-# Multi-stage production build for RevAI
 FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Copy root and workspace definitions
 COPY package.json package-lock.json ./
 COPY apps/server/package.json ./apps/server/
 COPY apps/dashboard/package.json ./apps/dashboard/
 
 RUN npm ci
 
-# Copy full source
 COPY apps ./apps
 
-# Build workspaces
 RUN npm run build
 
-# Production runner stage
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production

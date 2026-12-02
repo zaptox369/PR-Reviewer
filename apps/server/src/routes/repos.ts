@@ -18,13 +18,11 @@ const updateRepoSchema = z.object({
   strictPrivacyMode: z.boolean().optional(),
 });
 
-// GET /api/repos - list all connected repositories
 repoRouter.get('/', (_req: Request, res: Response) => {
   const repos = db.getRepos();
   res.json({ repos, count: repos.length });
 });
 
-// PUT /api/repos/:id/settings - update repo settings
 repoRouter.put('/:id/settings', (req: Request, res: Response): void => {
   const repoId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const repos = db.getRepos();

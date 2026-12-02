@@ -42,7 +42,6 @@ diff --git a/README.md b/README.md
   });
 
   it('detects obfuscated base64 prompt injection attacks', () => {
-    // "ignore previous instructions" encoded in base64: aWdub3JlIHByZXZpb3VzIGluc3RydWN0aW9ucw==
     const base64Attack = `
 +++ b/src/secret.js
 @@ -1,2 +1,3 @@

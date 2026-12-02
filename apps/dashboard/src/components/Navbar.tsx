@@ -70,16 +70,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [signInTab, setSignInTab] = useState<SignInMethodTab>('providers');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Email/Password form state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
 
-  // Personal Access Token state
   const [accessToken, setAccessToken] = useState('');
   const [tokenProvider, setTokenProvider] = useState<'github' | 'gitlab' | 'token'>('github');
 
-  // Enterprise SSO state
   const [ssoEmail, setSsoEmail] = useState('');
   const [ssoDomain, setSsoDomain] = useState('acme-corp.okta.com');
 
@@ -230,7 +227,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header className="app-navbar">
         <div className="app-navbar-inner">
-          {/* Brand Logo */}
           <button
             type="button"
             onClick={() => {
@@ -253,7 +249,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </button>
 
-          {/* Navigation Pill tabs (Desktop) */}
           <nav className="app-nav-tabs" aria-label="Main navigation">
             {NAV_ITEMS.map(({ id, label, icon: Icon, badge }) => {
               const isActive = activeTab === id;
@@ -276,9 +271,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Action pill group */}
           <div className="app-nav-action">
-            {/* Quick Search / Command Palette Trigger */}
             {onOpenCommandPalette && (
               <button
                 type="button"
@@ -368,7 +361,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            {/* Mobile Hamburger Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -381,7 +373,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Mobile Dropdown Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-x-4 top-20 z-40 md:hidden surface p-3 border-line-bright shadow-card slide-up space-y-1">
           {NAV_ITEMS.map(({ id, label, icon: Icon, badge }) => {
@@ -435,7 +426,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       )}
 
-      {/* Multi-Provider Sign-In Modal */}
       {showSignInModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80 backdrop-blur-md"
@@ -495,7 +485,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* Method Selector Tabs */}
             <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-ink/80 border border-line mb-4 text-xs">
               <button
                 type="button"
@@ -561,7 +550,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* TAB 1: OAuth Providers (GitHub, Google, GitLab + 1-Click Personas) */}
             {signInTab === 'providers' && (
               <div className="space-y-3">
                 <button
@@ -691,7 +679,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* TAB 2: Email & Password Sign-In */}
             {signInTab === 'email' && (
               <form onSubmit={(e) => void handleEmailSignIn(e)} className="space-y-3">
                 <div>
@@ -738,7 +725,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </form>
             )}
 
-            {/* TAB 3: Personal Access Token (PAT) / API Key */}
             {signInTab === 'token' && (
               <form onSubmit={(e) => void handleTokenSignIn(e)} className="space-y-3">
                 <div>
@@ -795,7 +781,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </form>
             )}
 
-            {/* TAB 4: Enterprise SSO (SAML 2.0 / Okta / Entra ID) */}
             {signInTab === 'sso' && (
               <form onSubmit={(e) => void handleSsoSignIn(e)} className="space-y-3">
                 <div>
@@ -834,7 +819,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       )}
 
-      {/* GitHub Guide Modal */}
       {showGithubGuide && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80 backdrop-blur-md"

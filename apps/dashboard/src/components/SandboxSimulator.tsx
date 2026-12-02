@@ -53,7 +53,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
   const [copiedCommentId, setCopiedCommentId] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Load sample diffs from server
   useEffect(() => {
     fetchSampleDiffs()
       .then((data) => {
@@ -130,7 +129,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
     setTimeout(() => setCopiedCommentId(null), 2000);
   };
 
-  // Generate multi-agent debate perspectives based on the review outcome
   const getBullPerspective = () => {
     if (!result) return '';
     if (result.risk === 'low') {
@@ -158,7 +156,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Guided 3-Step Helper Strip */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="surface p-3.5 flex items-center gap-3 border-line">
           <span className="w-6 h-6 rounded-full bg-white/10 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
@@ -189,9 +186,7 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
         </div>
       </div>
 
-      {/* Simulation Control Bar */}
       <div className="surface p-4 md:p-5 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 border-line-bright">
-        {/* Shock Selection Pills */}
         <div className="space-y-2 w-full xl:w-auto">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-ice/60 uppercase tracking-wider mr-1">
@@ -247,9 +242,7 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
         </button>
       </div>
 
-      {/* Editor & Configuration Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Diff input column */}
         <div className="lg:col-span-7 space-y-4">
           <div className="surface p-4">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-line">
@@ -292,7 +285,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
           </div>
         </div>
 
-        {/* PR Metadata column */}
         <div className="lg:col-span-5 space-y-4">
           <div className="surface p-5 space-y-4">
             <h3 className="head text-sm text-white uppercase tracking-wider">
@@ -390,10 +382,8 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
         </div>
       </div>
 
-      {/* Simulation Results */}
       {result && (
         <div ref={resultsRef} className="surface p-6 space-y-6 slide-up border-line-bright">
-          {/* Top Result Banner */}
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-line">
             <div className="flex items-center gap-4">
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-xl font-mono border ${
@@ -427,7 +417,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
             </div>
           </div>
 
-          {/* Navigation Sub-Tabs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
             <button
               onClick={() => setActiveTab('debate')}
@@ -473,7 +462,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
             )}
           </div>
 
-          {/* Tab 1: The 3 AI Advisors */}
           {activeTab === 'debate' && (
             <div className="space-y-6">
               <div className="text-center max-w-xl mx-auto mb-2">
@@ -483,7 +471,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* 1. Pragmatist Bull */}
                 <div className="p-5 rounded-2xl bg-ink-soft border border-mint/25 flex flex-col justify-between space-y-3 relative overflow-hidden">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -502,7 +489,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
                   </div>
                 </div>
 
-                {/* 2. Red Team Bear */}
                 <div className="p-5 rounded-2xl bg-ink-soft border border-ember/30 flex flex-col justify-between space-y-3 relative overflow-hidden">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -521,7 +507,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
                   </div>
                 </div>
 
-                {/* 3. Risk Auditor */}
                 <div className="p-5 rounded-2xl bg-ink-soft border border-ultra/40 flex flex-col justify-between space-y-3 relative overflow-hidden">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -541,7 +526,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
                 </div>
               </div>
 
-              {/* Consensus Verdict Bar */}
               <div className="p-4 rounded-xl bg-ink/80 border border-line flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Scale size={18} className="text-ice shrink-0" />
@@ -565,7 +549,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
             </div>
           )}
 
-          {/* Tab 2: Comments & Suggestions */}
           {activeTab === 'comments' && (
             <div className="space-y-3">
               {result.comments.length === 0 ? (
@@ -634,7 +617,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
             </div>
           )}
 
-          {/* Tab 3: Secrets Redaction */}
           {activeTab === 'secrets' && (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-ink/70 border border-line">
@@ -663,7 +645,6 @@ export const SandboxSimulator: React.FC<SandboxSimulatorProps> = ({
             </div>
           )}
 
-          {/* Tab 4: Unified Diff */}
           {activeTab === 'diff' && result.diffText && (
             <div>
               <pre className="code-block max-h-96 overflow-y-auto text-xs text-bone">

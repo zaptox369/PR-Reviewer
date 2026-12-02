@@ -36,7 +36,6 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
 
   const idempotencyKey = `${repo}-${prNumber}-${headSha}`;
 
-  // 1. Idempotency Check: Don't charge or re-evaluate duplicate webhooks
   if (!forceRerun) {
     const existing = db.getReviewByIdempotencyKey(idempotencyKey);
     if (existing && existing.status === 'completed') {
@@ -47,7 +46,6 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
   const reviewId = `rev_${uuidv4().substring(0, 8)}`;
   const settings: RepoSettings = db.getRepoByName(repo);
 
-  // 2. Data Privacy & Secret Masking Guard (Zero Cloud Leakage)
   let processedDiff = diffText;
   let secretsRedactedCount = 0;
   let redactedItems: RedactedSecretItem[] = [];
@@ -74,7 +72,6 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     }
   }
 
-  // 3. Security Sanitization & Injection Defense Check
   const injection = sanitizeAndCheckInjection(processedDiff);
   if (injection.hasInjectionRisk) {
     db.addAuditLog({
@@ -87,10 +84,8 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     });
   }
 
-  // 4. Unified Diff Parsing
   const allParsedFiles = parseUnifiedDiff(injection.sanitizedDiff);
 
-  // 5. Smart Noise & Lockfile Filtering
   const { acceptedFiles, ignoredFiles } = filterDiffFiles(allParsedFiles, settings.ignorePaths);
 
   if (acceptedFiles.length === 0) {
@@ -125,7 +120,6 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     return zeroDiffReview;
   }
 
-  // 6. Intelligent Chunking
   const chunks = chunkDiffFiles(acceptedFiles);
 
   let rawComments: ReviewComment[] = [];
@@ -142,21 +136,18 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     );
   }
 
-  // Map files for fast line lookup during hallucination validation
   const fileDiffMap = new Map(acceptedFiles.map((f) => [f.newPath, f]));
 
-  // 7. Review Chunks with chosen provider
   for (const chunk of chunks) {
     const result = await executeChunkReview(chunk, settings);
     totalInputTokens += result.tokensUsed.input;
     totalOutputTokens += result.tokensUsed.output;
-    totalCost += result.tokensUsed.estimatedCostUsd;
+    totalCost += result.tokensUsed.estimated CostUsd;
     totalDuration += result.durationMs;
 
     aggregatedKeyChanges.push(...result.response.keyChanges);
     aggregatedSecurityConcerns.push(...result.response.securityConcerns);
 
-    // 8. Hallucination Guard: Validate every single line number against modified diff lines!
     for (const c of result.response.comments) {
       const targetFile = fileDiffMap.get(c.file);
       const { validLine, wasAdjusted } = validateAndSnapLineNumber(targetFile, c.line);
@@ -188,10 +179,8 @@ export async function processReviewPipeline(options: RunReviewOptions): Promise<
     }
   }
 
-  // 9. Apply Repository Rules & Deduplication
   const { filteredComments } = applyRepoRulesToComments(rawComments, settings);
 
-  // 10. Calculate Risk and Overall Health Score
   const { risk, score } = calculateRiskAndScore(filteredComments);
 
   const reviewSummary: ReviewSummary = {

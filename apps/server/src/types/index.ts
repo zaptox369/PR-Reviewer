@@ -58,7 +58,7 @@ export interface FileDiff {
   isBinary: boolean;
   isRenamed: boolean;
   hunks: DiffHunk[];
-  validLineNumbers: number[]; // Newly added or modified lines in newPath
+  validLineNumbers: number[];
 }
 
 export interface ReviewComment {
@@ -69,10 +69,10 @@ export interface ReviewComment {
   category: Category;
   title: string;
   message: string;
-  suggestion?: string; // Markdown suggestion block
+  suggestion?: string;
   originalCodeSnippet?: string;
   suggestedCodeSnippet?: string;
-  confidence: number; // 0.0 - 1.0
+  confidence: number;
   ruleId?: string;
   feedback?: CommentFeedback;
   feedbackAt?: string;
@@ -101,7 +101,7 @@ export interface ReviewSummary {
   updatedAt: string;
   status: 'pending' | 'processing' | 'completed' | 'failed';
   risk: ReviewRisk;
-  score: number; // 0 - 100 security & quality score
+  score: number;
   summary: string;
   keyChanges: string[];
   securityConcerns: string[];
@@ -133,7 +133,7 @@ export interface RepoSettings {
   postSummaryComment: boolean;
   provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' | 'heuristic-engine';
   model: string;
-  strictPrivacyMode: boolean; // Auto-redact secrets and PII before dispatching to external LLMs
+  strictPrivacyMode: boolean;
 }
 
 export interface SecurityAuditEntry {

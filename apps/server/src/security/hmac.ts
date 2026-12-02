@@ -1,9 +1,5 @@
 import crypto from 'crypto';
 
-/**
- * Validates GitHub webhook HMAC-SHA256 signature using timing-safe equality check.
- * Prevents timing attacks and payload tampering.
- */
 export function verifyGitHubSignature(
   payloadBuffer: Buffer | string,
   signatureHeader: string | undefined,
@@ -13,7 +9,6 @@ export function verifyGitHubSignature(
     return false;
   }
 
-  // GitHub sends signatures with prefix 'sha256='
   const parts = signatureHeader.split('=');
   if (parts.length !== 2 || parts[0] !== 'sha256') {
     return false;
@@ -38,9 +33,6 @@ export function verifyGitHubSignature(
   }
 }
 
-/**
- * Helper to generate a valid GitHub webhook signature for testing/simulations.
- */
 export function generateGitHubSignature(payload: string | Buffer, secret: string): string {
   const hmac = crypto.createHmac('sha256', secret);
   hmac.update(payload);
